@@ -14,7 +14,7 @@ export const collections: Record<
   accesorios: {
     title: "Más sitio para jugar",
     intro:
-      "Bandejas, soportes y organizadores pensados para tener cada cosa a mano.",
+      "Bandejas, portacartas y posavasos pensados para tener cada cosa a mano.",
     image: imagery.modular,
     alt: "Bandeja de cartas y posavasos junto al tapete",
   },
@@ -74,33 +74,11 @@ export const details: Record<
       "Coloca a la vista la mano o las cartas de referencia y libera espacio en el tapete.",
     considerations: "Queda por validar la estabilidad con cartas enfundadas.",
   },
-  organizadores: {
-    purpose:
-      "Separa recursos por tipo para repartirlos o recogerlos al acabar.",
-    considerations:
-      "La distribución final de los compartimentos está por definir.",
-  },
-  soportes: {
-    purpose:
-      "Consulta una hoja de personaje o una aplicación con la superficie despejada.",
-    considerations:
-      "Los tamaños y pesos admitidos se concretarán tras las pruebas.",
-  },
   estanterias: {
     purpose:
       "Deja a mano tus cajas más usadas y organiza la colección por tamaños.",
     considerations:
       "La capacidad, el fondo útil y la fijación se definirán por módulo.",
-  },
-  aparadores: {
-    purpose: "Guarda juegos y accesorios de uso frecuente detrás de puertas.",
-    considerations:
-      "La distribución interior y los acabados están en desarrollo.",
-  },
-  "modulos-auxiliares": {
-    purpose:
-      "Añade almacenaje cerca de la mesa para preparar y recoger partidas.",
-    considerations: "El formato, la movilidad y la capacidad están en estudio.",
   },
 };
 export function productGallery(product: Product) {

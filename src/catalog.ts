@@ -112,8 +112,8 @@ const tables = [
   [
     "grand",
     "Grand",
-    "200 × 120 cm",
-    "Más superficie para partidas de seis a ocho personas.",
+    "205 × 145 cm",
+    "Foso de 6 × 4 pies para wargames y partidas de seis a ocho personas.",
   ],
   [
     "lounge",
@@ -124,8 +124,8 @@ const tables = [
   [
     "topper",
     "Topper",
-    "Formato portátil",
-    "Una superficie de juego para usar sobre tu mesa.",
+    "Formato plegable",
+    "Una superficie de juego plegable para usar sobre tu mesa.",
   ],
 ] as const;
 const baseCatalog: Omit<Product, "image">[] = tables.map(
@@ -140,9 +140,15 @@ const baseCatalog: Omit<Product, "image">[] = tables.map(
   }),
 );
 baseCatalog.push(
-  ...["Posavasos", "Bandejas", "Portacartas", "Organizadores", "Soportes"].map(
-    (name): Omit<Accessory, "image"> => ({
-      slug: name.toLowerCase(),
+  ...[
+    ["posavasos", "Posavasos"],
+    ["bandejas", "Bandejas"],
+    ["bandeja-de-dados", "Bandeja de dados"],
+    ["portacartas", "Portacartas"],
+    ["tablero-de-jugador", "Tablero de jugador"],
+  ].map(
+    ([slug, name]): Omit<Accessory, "image"> => ({
+      slug,
       name,
       category: "accesorios",
       availability: "propuesta",
@@ -151,7 +157,7 @@ baseCatalog.push(
       shipping: { fulfillment: "stock" },
     }),
   ),
-  ...["Estanterías", "Aparadores", "Módulos auxiliares"].map(
+  ...["Estanterías"].map(
     (name): Omit<Product, "image"> => ({
       slug: name
         .normalize("NFD")
@@ -174,34 +180,13 @@ const priceRanges: Record<string, readonly [number, number]> = {
   topper: [119, 189],
   grand: [799, 1099],
   lounge: [299, 399],
-  "lounge-extensible": [449, 599],
-  "mesa-hexagonal": [749, 999],
-  "mesa-redonda": [699, 949],
-  "mesa-elevable": [649, 899],
   posavasos: [15, 25],
   portacartas: [12, 22],
   bandejas: [22, 35],
   "bandeja-de-dados": [22, 39],
-  "tapete-y-herrajes-de-recambio": [29, 59],
-  organizadores: [25, 45],
   "tablero-de-jugador": [39, 65],
-  soportes: [29, 49],
-  portacopas: [19, 29],
-  "funda-para-topper": [29, 49],
-  "estacion-modular-de-director": [89, 139],
-  "torre-de-dados": [29, 49],
-  "protector-transparente-para-mapas": [29, 55],
-  "kit-de-iluminacion": [39, 69],
-  "modulo-usb-c-y-carga-inalambrica": [59, 99],
-  "elevacion-del-fondo": [179, 289],
   "guardatapas-vertical": [69, 109],
-  "banco-guardatapas": [219, 349],
   estanterias: [179, 349],
-  "modulos-auxiliares": [139, 249],
-  aparadores: [399, 649],
-  "banco-coordinado": [149, 229],
-  "sillas-coordinadas": [99, 169],
-  "ludotecas-y-mobiliario-a-medida": [690, 1750],
 };
 
 const catalog: Product[] = phases.flatMap(
