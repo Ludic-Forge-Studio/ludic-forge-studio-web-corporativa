@@ -11,4 +11,5 @@
 - [UX, estructura y demostración](ux-ui-y-producto.md)
 - [SEO y experimentos](seo-y-marketing.md)
 - [Roadmap y dependencias](roadmap.md)
+- [Identidad visual "Forja"](design/identidad-forja.md) · [Marca](BRAND.md) · [Sistema de diseño](DESIGN-SYSTEM.md)
 - [Arquitectura](ARCHITECTURE.md) · [Catálogo comercial](COMMERCIAL-CATALOG.md) · [Ecommerce de prueba](ECOMMERCE.md) · [Taller](WORKSHOP.md)

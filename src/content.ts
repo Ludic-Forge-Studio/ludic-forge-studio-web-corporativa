@@ -1,7 +1,3 @@
-export const primary = [
-  ["Configura tu mesa", "/configurador"],
-  ["Nuestra marca", "/nuestra-marca"],
-];
 export const footer = [
   {
     title: "Productos",

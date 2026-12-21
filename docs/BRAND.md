@@ -1,6 +1,6 @@
 # Marca
 
-La identidad combina composición editorial, crema, madera natural y verde oliva. La fotografía conceptual sitúa el mobiliario en interiores contemporáneos. El logotipo tipográfico es provisional.
+El concepto es "una forja donde nacen las próximas aventuras": una forja contemporánea con alma de taberna. La identidad usa carbón, marrones y madera natural con grano sutil. El ámbar marca la acción y los tapetes de color aparecen solo donde se juega. Los titulares son condensados y contundentes. La marca (bloque de madera y dado) es provisional. Detalle en [design/identidad-forja.md](design/identidad-forja.md).
 
 ## Referencias de mercado
 

@@ -79,7 +79,8 @@ import { phases, productGroups } from "./productionPlan";
 }
 
 .plan-phase {
-  border-top: 1px solid currentColor;
+  scroll-margin-top: var(--header);
+  border-top: 1px solid var(--lf-iron-hi);
   padding-block: clamp(2rem, 6vw, 4rem);
 
   & > p {
@@ -95,6 +96,8 @@ import { phases, productGroups } from "./productionPlan";
 
   & h3 {
     margin-block: 0 1rem;
+    padding-bottom: 0.6rem;
+    border-bottom: 1px solid var(--lf-iron);
   }
 }
 
@@ -113,7 +116,19 @@ import { phases, productGroups } from "./productionPlan";
 }
 
 .plan-check {
-  padding-inline-start: 1rem;
-  border-inline-start: 2px solid currentColor;
+  max-width: 75ch;
+  padding: 1rem 1.2rem;
+  border-radius: 4px;
+  background: var(--plate-bg);
+  box-shadow: var(--plate-edge);
+  & strong {
+    display: block;
+    margin-bottom: 0.3rem;
+    font-family: var(--lf-display);
+    font-size: 1.2rem;
+    font-weight: 750;
+    text-transform: uppercase;
+    color: var(--lf-wood-hi);
+  }
 }
 </style>
