@@ -1,13 +1,11 @@
 <script setup lang="ts">
 import { onBeforeUnmount, onMounted, ref, shallowRef, watch } from "vue";
 import {
-  CircleGeometry,
-  Color,
+  PlaneGeometry,
   DirectionalLight,
-  Fog,
   HemisphereLight,
   Mesh,
-  MeshStandardMaterial,
+  ShadowMaterial,
   NeutralToneMapping,
   PCFShadowMap,
   PerspectiveCamera,
@@ -41,7 +39,6 @@ const length = ref(classicDefaults.length * 100);
 const width = ref(classicDefaults.width * 100);
 const lidCount = ref(0);
 
-const stage = "#cbc2b6";
 let renderer: WebGLRenderer | undefined;
 let controls: OrbitControls | undefined;
 let resizeObserver: ResizeObserver | undefined;
@@ -124,14 +121,14 @@ function loop() {
 }
 
 function resetView() {
-  camera.position.set(2.35, 1.75, 2.75);
-  controls?.target.set(0.15, 0.5, 0);
+  camera.position.set(2.55, 1.95, 3.15);
+  controls?.target.set(0.32, 0.42, 0);
   dirty = true;
 }
 
 onMounted(async () => {
   try {
-    renderer = new WebGLRenderer({ antialias: true, alpha: false });
+    renderer = new WebGLRenderer({ antialias: true, alpha: true });
   } catch {
     emit("unsupported");
     return;
@@ -161,8 +158,9 @@ onMounted(async () => {
       dirty = true;
     })
     .catch(() => pmrem.dispose());
-  scene.background = new Color(stage);
-  scene.fog = new Fog(stage, 6, 13);
+  // Lienzo transparente: se ve el fondo de la web y la mesa queda flotando,
+  // apoyada solo en su sombra.
+  renderer.setClearColor(0x000000, 0);
 
   // Luz principal cálida, como una ventana lateral, con sombras suaves.
   const sun = new DirectionalLight("#fff3e6", 2.2);
@@ -179,8 +177,8 @@ onMounted(async () => {
   scene.add(sun, new HemisphereLight("#fff6ea", "#7a6d60", 0.15));
 
   const floor = new Mesh(
-    new CircleGeometry(12, 64),
-    new MeshStandardMaterial({ color: "#bdb3a6", roughness: 0.95 }),
+    new PlaneGeometry(12, 12),
+    new ShadowMaterial({ color: "#000000", opacity: 0.55 }),
   );
   floor.rotation.x = -Math.PI / 2;
   floor.receiveShadow = true;
@@ -306,8 +304,6 @@ onBeforeUnmount(() => {
   position: relative;
   aspect-ratio: 1.25;
   overflow: hidden;
-  border-radius: 4px;
-  background: #cbc2b6;
   touch-action: none;
 }
 .viewer-canvas {
@@ -329,17 +325,17 @@ onBeforeUnmount(() => {
   display: grid;
   place-items: center;
   margin: 0;
-  color: var(--lf-text-ink-soft);
+  color: var(--lf-text-soft);
 }
 .viewer-reset {
   position: absolute;
   right: 0.75rem;
-  bottom: 0.75rem;
+  top: 0.75rem;
   padding: 0.4rem 0.7rem;
-  border: 1px solid rgb(42 34 28 / 0.25);
+  border: 1px solid var(--lf-iron-hi);
   border-radius: 3px;
-  background: rgb(229 222 210 / 0.85);
-  color: var(--lf-text-ink);
+  background: transparent;
+  color: var(--lf-text-soft);
   font: inherit;
   font-size: 0.8rem;
   cursor: pointer;

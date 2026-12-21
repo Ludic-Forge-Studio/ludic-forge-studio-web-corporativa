@@ -13,6 +13,7 @@ Con la Classic elegida, el configurador muestra un visor 3D en tiempo real (`src
 - **Modelo por código, no modelado.** `src/three/classicTable.ts` monta la mesa a partir de largo y ancho: marco, patas, fondo, tapete, listones de apoyo y tapas de unos 50 cm. Cambiar una medida reconstruye la mesa al momento.
 - **Modo comedor / modo juego.** Las tapas salen una a una y se apilan junto a la mesa. Si el usuario tiene activado "reducir movimiento", el cambio es instantáneo.
 - **Materiales.** Madera con texturas PBR escaneadas de Poly Haven (CC0): `oak_veneer_01` (roble natural), `walnut_veneer` (nogal) y `black_oak_veneer` (roble oscuro), en `public/textures/wood/`. El tapete es un material de paño con relieve generado en canvas.
+- **Fondo.** El lienzo es transparente y el suelo solo recoge sombras: la mesa flota sobre el fondo de la web, sin marco.
 - **Luz.** Entorno HDR real (`photo_studio_loft_hall`, Poly Haven, CC0, reducido a 512 × 256) en `public/hdri/estudio.hdr`, una luz principal con sombra suave y oclusión horneada en canvas (contacto bajo patas y mesa, y bordes del foso).
 - **Peso.** three.js va en un chunk aparte (~150 kB gzip) que solo se descarga al abrir la Classic en el configurador. Además: unos 600 kB de texturas por acabado (solo el elegido) y 512 kB del HDR. Solo se renderiza cuando algo cambia.
 
