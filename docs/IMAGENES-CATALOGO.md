@@ -1,6 +1,6 @@
 # Imágenes del catálogo
 
-Visualizaciones conceptuales generadas con ImageGen para las 33 fichas de LudicForge Studio. Los WebP se guardan en `public/images/productos/` y cada nombre de archivo coincide con el identificador de su ficha.
+Visualizaciones conceptuales generadas con ImageGen para las fichas de LudicForge Studio (12 en catálogo; las 21 propuestas descartadas se borraron). Los WebP se guardan en `public/images/productos/` y cada nombre de archivo coincide con el identificador de su ficha.
 
 ## Instrucciones de generación
 
