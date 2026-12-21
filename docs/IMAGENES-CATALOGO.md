@@ -2,7 +2,19 @@
 
 Visualizaciones conceptuales generadas con ImageGen para las fichas de LudicForge Studio (12 en catálogo; las 21 propuestas descartadas se borraron). Los WebP se guardan en `public/images/productos/` y cada nombre de archivo coincide con el identificador de su ficha.
 
-## Instrucciones de generación
+## Estilo "Forja" (actual)
+
+Las referencias son `docs/design/referencias/estilo-forja-1.jpg` y `-2.jpg`. El ambiente es una sala de juego cálida y vivida, con paredes de carbón o pizarra, luz dorada lateral y faroles ámbar. Al fondo hay una estantería llena de juegos de mesa, y en el suelo una alfombra de yute. Los muebles son de roble natural, con veta y nudos visibles. Los tapetes varían dentro de la paleta: verde bosque, azul acero y rojo arcilla. Sin neón, sin medievalismo y sin lujo.
+
+Para generarlas: `node scripts/generar-imagenes.mjs <archivo-con-api-key> . <salida> [modelo] [slugs]`. El script usa Gemini (`gemini-3-pro-image`) y le pasa las dos referencias más la foto actual del producto, para conservar su forma. Después hay que convertir el resultado a WebP 960×960 (calidad 82) en `public/images/productos/`.
+
+Rehechas con este estilo: Classic, Compact, Grand, Lounge y Topper.
+
+Pendientes, todavía con el estilo anterior:
+- Productos: posavasos, bandejas, bandeja de dados, portacartas, tablero de jugador, guardatapas vertical y estanterías.
+- Escenas: `public/images/*.jpg` (hero, comedor, juego, classic, compact, grand, lounge, modular, interior, taller y partida).
+
+## Instrucciones de generación (estilo anterior, mediterráneo)
 
 ### Classic
 
