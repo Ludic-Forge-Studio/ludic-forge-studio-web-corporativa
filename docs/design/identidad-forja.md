@@ -19,6 +19,7 @@ Estado: aplicada en toda la web.
 - Tipografía: Big Shoulders Display (800–900, mayúsculas) para los titulares. Archivo variable para el texto. Los rótulos van con `font-stretch: 115%`.
 - Botones: placa con esquinas biseladas (`corner-shape: bevel`; si el navegador no lo soporta, radio de 3px). Llevan un bisel forjado con sombra interior. Al pasar el ratón se "calientan" con un brillo ámbar desplazado.
 - Bordes: líneas de hierro de 1px y radios pequeños (2–6px). Los marcos de madera usan `--lf-earth` con relieve interior.
+- Hero: vídeo a pantalla completa (`100svh` menos el header) que se queda fijo mientras el scroll lo mueve adelante y atrás (`public/video/hero-transformacion.mp4`, sin audio y con keyframe cada 4 fotogramas para que rebobinar sea fluido; se carga como blob). El texto y la sombra se retiran al abrirse la mesa. Con "reducir movimiento" no se fija y se ve el fotograma final.
 - Movimiento: el titular sale de la forja al cargar y "La partida sigue." se calienta. La transformación comedor → partida se hace con un barrido (`clip-path`), ligado al scroll o a los botones. Se respeta `prefers-reduced-motion`.
 - Fuera: neón, RGB, medievalismo, adornos, degradados llamativos. Solo hay un degradado, para que se lea el texto del hero, y una luz cálida sobre el tapete del cierre.
 

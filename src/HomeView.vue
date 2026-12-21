@@ -8,7 +8,8 @@
   de nivel para la sección de "medir el sitio".
   STORY: entiendo qué es Classic → veo cómo se transforma → veo qué más sale del
   taller → compruebo si cabe en casa → preparo mi consulta.
-  FIRST VIEWPORT: foto a sangre; titular enorme abajo a la izquierda; acción
+  FIRST VIEWPORT: vídeo a sangre ligado al scroll (la mesa se abre al bajar);
+  titular enorme abajo a la izquierda; acción
   principal ámbar debajo; ficha de forja con 4 datos reales a pie de hero.
   FORM: dirección fijada por el brief del cliente (sin tirada de conceptos).
 -->
@@ -21,10 +22,75 @@ import {
   Swords,
   Hammer,
 } from "lucide-vue-next";
+import { onMounted, onUnmounted, ref } from "vue";
 import { catalogRepository, imagery, type ProductCategory } from "./catalog";
 import FaqList from "./FaqList.vue";
 import TableStory from "./TableStory.vue";
 import DieFace from "./forge/DieFace.vue";
+
+/* Hero: el scroll mueve el vídeo de la transformación adelante y atrás. */
+const heroVideo = "/video/hero-transformacion.mp4";
+const track = ref<HTMLElement>();
+const stage = ref<HTMLElement>();
+const video = ref<HTMLVideoElement>();
+let frame = 0;
+let shown = 0;
+let blobUrl = "";
+let observer: IntersectionObserver | undefined;
+
+function targetProgress() {
+  const box = track.value?.getBoundingClientRect();
+  const pinned = stage.value?.offsetHeight ?? 0;
+  if (!box || box.height <= pinned) return 0;
+  const top = stage.value ? parseFloat(getComputedStyle(stage.value).top) : 0;
+  return Math.min(1, Math.max(0, (top - box.top) / (box.height - pinned)));
+}
+
+function tick() {
+  const target = targetProgress();
+  // Suavizado: el vídeo persigue al scroll en vez de saltar.
+  shown += (target - shown) * 0.22;
+  if (Math.abs(target - shown) < 0.0005) shown = target;
+  track.value?.style.setProperty("--p", shown.toFixed(4));
+  // Con la mesa ya abierta el texto se aparta: que no se pueda pulsar a ciegas.
+  track.value?.classList.toggle("is-open", shown > 0.42);
+  const media = video.value;
+  if (media && media.readyState >= 1 && media.duration && !media.seeking) {
+    const time = shown * (media.duration - 0.04);
+    if (Math.abs(media.currentTime - time) > 0.008) media.currentTime = time;
+  }
+  frame = requestAnimationFrame(tick);
+}
+
+function start() {
+  if (!frame) frame = requestAnimationFrame(tick);
+}
+function stop() {
+  cancelAnimationFrame(frame);
+  frame = 0;
+}
+
+onMounted(async () => {
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  observer = new IntersectionObserver(([entry]) =>
+    entry.isIntersecting ? start() : stop(),
+  );
+  if (track.value) observer.observe(track.value);
+  // Todo el vídeo en memoria: así retroceder es tan fluido como avanzar.
+  try {
+    const response = await fetch(heroVideo);
+    if (!response.ok) throw new Error(String(response.status));
+    blobUrl = URL.createObjectURL(await response.blob());
+    if (video.value) video.value.src = blobUrl;
+  } catch {
+    if (video.value) video.value.src = heroVideo;
+  }
+});
+onUnmounted(() => {
+  stop();
+  observer?.disconnect();
+  if (blobUrl) URL.revokeObjectURL(blobUrl);
+});
 
 const heroSpecs = [
   ["Formato", "160 × 100 cm"],
@@ -109,45 +175,62 @@ const workshop = [
 </script>
 
 <template>
-  <!-- 1 · Hero -->
-  <section class="home-hero">
-    <img
-      class="hero-img"
-      :src="imagery.hero"
-      alt="Render de una mesa de nogal con el tapete parcialmente descubierto"
-      width="1536"
-      height="1024"
-      fetchpriority="high"
-    />
-    <div class="hero-body lf-wrap">
-      <p class="lf-kicker hero-kicker">
-        <Hammer :size="18" aria-hidden="true" />Classic · En fase de prototipo
-      </p>
-      <h1 class="hero-title">
-        <span>La cena acaba.</span>
-        <span class="hot">La partida sigue.</span>
-      </h1>
-      <p class="hero-lead">
-        Una mesa de comedor convertible para hogares que comparten mesa y
-        afición.
-      </p>
-      <div class="hero-actions">
-        <RouterLink class="lf-btn" :to="{ hash: '#transformacion' }"
-          >Ver cómo se transforma <ArrowRight :size="18" aria-hidden="true"
-        /></RouterLink>
-        <RouterLink class="lf-btn lf-btn--iron" to="/mesas/classic"
-          >Explorar Classic</RouterLink
-        >
-      </div>
-    </div>
-    <div class="hero-specs">
-      <dl class="lf-wrap">
-        <div v-for="[label, value] in heroSpecs" :key="label">
-          <dt>{{ label }}</dt>
-          <dd>{{ value }}</dd>
+  <!-- 1 · Hero: escena fija mientras el scroll abre la mesa -->
+  <section ref="track" class="home-hero">
+    <div ref="stage" class="hero-stage">
+      <video
+        ref="video"
+        class="hero-media"
+        muted
+        playsinline
+        preload="auto"
+        poster="/images/hero-transformacion-inicio.jpg"
+        width="1280"
+        height="720"
+        role="img"
+        aria-label="Animación conceptual: una mesa de comedor de madera se abre y deja a la vista una superficie de juego"
+      ></video>
+      <img
+        class="hero-still"
+        src="/images/hero-transformacion-final.jpg"
+        alt="Render de la mesa abierta con la superficie de juego a la vista"
+        width="1280"
+        height="720"
+      />
+      <div class="hero-body lf-wrap">
+        <p class="lf-kicker hero-kicker">
+          <Hammer :size="18" aria-hidden="true" />Classic · En fase de prototipo
+        </p>
+        <h1 class="hero-title">
+          <span>La cena acaba.</span>
+          <span class="hot">La partida sigue.</span>
+        </h1>
+        <p class="hero-lead">
+          Una mesa de comedor convertible para hogares que comparten mesa y
+          afición.
+        </p>
+        <div class="hero-actions">
+          <RouterLink class="lf-btn" :to="{ hash: '#transformacion' }"
+            >Ver cómo se transforma <ArrowRight :size="18" aria-hidden="true"
+          /></RouterLink>
+          <RouterLink class="lf-btn lf-btn--iron" to="/mesas/classic"
+            >Explorar Classic</RouterLink
+          >
         </div>
-      </dl>
-      <p class="hero-credit">Render conceptual</p>
+      </div>
+      <p class="hero-cue" aria-hidden="true">
+        <span>Baja para abrir la mesa</span>
+      </p>
+      <div class="hero-specs">
+        <span class="hero-progress" aria-hidden="true"></span>
+        <dl class="lf-wrap">
+          <div v-for="[label, value] in heroSpecs" :key="label">
+            <dt>{{ label }}</dt>
+            <dd>{{ value }}</dd>
+          </div>
+        </dl>
+        <p class="hero-credit">Animación conceptual</p>
+      </div>
     </div>
   </section>
 
@@ -360,34 +443,60 @@ const workshop = [
 }
 
 /* ───────── Hero ───────── */
+/* La sección es la pista de scroll; .hero-stage queda fija a pantalla completa
+   (100svh menos el header) mientras --p va de 0 a 1. */
 .home-hero {
+  --p: 0;
+  --scrub: 130svh;
   position: relative;
+  height: calc(100svh - var(--header) + var(--scrub));
+}
+.hero-stage {
+  position: sticky;
+  top: var(--header);
   isolation: isolate;
   display: grid;
   grid-template-rows: 1fr auto;
-  min-height: clamp(620px, calc(100svh - var(--header)), 980px);
+  height: calc(100svh - var(--header));
+  min-height: 560px;
   overflow: hidden;
+  background: var(--lf-carbon);
   &::after {
-    /* Sombra de taller para leer el titular: luz entra por la derecha */
+    /* Sombra de taller para leer el titular; se retira con el texto */
+    opacity: clamp(0.25, calc(1 - var(--p) * 1.6), 1);
     content: "";
     position: absolute;
     inset: 0;
     z-index: -1;
     background:
       linear-gradient(0deg, rgb(25 23 21 / 0.92) 0%, rgb(25 23 21 / 0) 55%),
-      linear-gradient(90deg, rgb(25 23 21 / 0.85) 0%, rgb(25 23 21 / 0) 70%);
+      linear-gradient(90deg, rgb(25 23 21 / 0.8) 0%, rgb(25 23 21 / 0) 62%);
   }
 }
-.hero-img {
+.hero-media,
+.hero-still {
   position: absolute;
   inset: 0;
   z-index: -2;
+  width: 100%;
   height: 100%;
-  object-position: center 56%;
+  object-fit: cover;
+  object-position: center 45%;
+  background: var(--lf-carbon);
+}
+.hero-still {
+  display: none;
+}
+.is-open .hero-body {
+  visibility: hidden;
+  transition: visibility 0s 150ms;
 }
 .hero-body {
+  /* El texto cede la escena a la mesa a medida que se abre */
+  opacity: clamp(0, calc(1 - (var(--p) - 0.08) * 3), 1);
+  transform: translateY(calc(var(--p) * -2.5rem));
   align-self: end;
-  padding-block: clamp(3rem, 8vw, 6rem) clamp(2rem, 4vw, 3rem);
+  padding-block: clamp(2rem, 6vw, 5rem) clamp(1.6rem, 3.5vw, 2.6rem);
 }
 .hero-kicker {
   color: var(--lf-wood-hi);
@@ -404,7 +513,7 @@ const workshop = [
   }
 }
 .hero-lead {
-  margin-top: 1.5rem;
+  margin-top: 1.3rem;
   max-width: 36ch;
   font-size: var(--lf-fs-lead);
   line-height: 1.5;
@@ -414,7 +523,42 @@ const workshop = [
   display: flex;
   flex-wrap: wrap;
   gap: 0.8rem;
-  margin-top: 2.2rem;
+  margin-top: 1.9rem;
+}
+.hero-cue {
+  position: absolute;
+  right: var(--lf-gutter);
+  bottom: 7.5rem;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-size: 0.74rem;
+  font-weight: 650;
+  font-stretch: 115%;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--lf-parchment);
+  opacity: calc(1 - var(--p) * 8);
+  &::after {
+    content: "";
+    width: 1px;
+    height: 2.4rem;
+    background: linear-gradient(var(--lf-amber), transparent);
+    animation: cue 1.8s var(--lf-ease-out) infinite;
+    transform-origin: top;
+  }
+}
+@keyframes cue {
+  from {
+    transform: scaleY(0);
+  }
+  60% {
+    transform: scaleY(1);
+  }
+  to {
+    transform: scaleY(1);
+    opacity: 0;
+  }
 }
 .hero-specs {
   position: relative;
@@ -426,7 +570,7 @@ const workshop = [
     margin-block: 0;
   }
   & div {
-    padding: 1.15rem 1.2rem 1.25rem;
+    padding: 1.05rem 1.2rem 1.15rem;
     border-left: 1px solid var(--lf-iron);
     &:first-child {
       border-left: 0;
@@ -444,12 +588,23 @@ const workshop = [
   & dd {
     margin: 0.25rem 0 0;
     font-family: var(--lf-display);
-    font-size: clamp(1.3rem, 2vw, 1.7rem);
+    font-size: clamp(1.1rem, 2vw, 1.7rem);
     font-weight: 750;
     text-transform: uppercase;
     line-height: 1;
     color: var(--lf-parchment);
   }
+}
+/* Barra de avance: la mesa "se calienta" de comedor a partida */
+.hero-progress {
+  position: absolute;
+  top: -1px;
+  left: 0;
+  width: 100%;
+  height: 2px;
+  background: var(--lf-amber);
+  transform: scaleX(var(--p));
+  transform-origin: left;
 }
 .hero-credit {
   position: absolute;
@@ -460,6 +615,24 @@ const workshop = [
   padding: 0.2rem 0.5rem;
   background: rgb(25 23 21 / 0.7);
   border-radius: 2px;
+}
+@media (width <= 700px) and (height <= 720px) {
+  .hero-lead {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .home-hero {
+    --scrub: 0px;
+  }
+  .hero-media,
+  .hero-cue,
+  .hero-progress {
+    display: none;
+  }
+  .hero-still {
+    display: block;
+  }
 }
 
 @keyframes forge-rise {
@@ -863,38 +1036,42 @@ const workshop = [
 }
 @media (width <= 700px) {
   .home-hero {
-    min-height: 0;
-    grid-template-rows: auto auto auto;
-    &::after {
-      display: none;
-    }
+    --scrub: 110svh;
   }
-  .hero-img {
-    position: static;
-    aspect-ratio: 4 / 3;
-    height: auto;
-    z-index: 0;
+  .hero-stage::after {
+    background: linear-gradient(
+      0deg,
+      rgb(25 23 21 / 0.95) 0%,
+      rgb(25 23 21 / 0.7) 45%,
+      rgb(25 23 21 / 0) 75%
+    );
   }
-  .hero-body {
-    padding-block: 2rem 2.5rem;
+  .hero-media,
+  .hero-still {
+    object-position: center 30%;
   }
   .hero-specs {
-    & dl {
-      grid-template-columns: repeat(2, 1fr);
+    & div,
+    & div:first-child {
+      padding: 0.75rem 0.5rem 0.8rem;
     }
-    & div:nth-child(odd) {
-      border-left: 0;
+    & div:first-child {
       padding-left: 0;
     }
-    & div:nth-child(n + 3) {
-      border-top: 1px solid var(--lf-iron);
+    & dt {
+      font-size: 0.6rem;
+      letter-spacing: 0.08em;
+    }
+    & dd {
+      font-size: 0.95rem;
     }
   }
-  .hero-specs {
-    position: static;
+  .hero-cue {
+    display: none;
   }
   .hero-credit {
-    top: 0.7rem;
+    top: auto;
+    bottom: calc(100% + 0.6rem);
   }
   .plate {
     grid-template-columns: 1fr;
@@ -909,7 +1086,6 @@ const workshop = [
   .fit-route {
     grid-template-columns: 1fr;
   }
-  .hero-actions .lf-btn,
   .fit-actions .lf-btn,
   .close-felt .lf-btn {
     width: 100%;
