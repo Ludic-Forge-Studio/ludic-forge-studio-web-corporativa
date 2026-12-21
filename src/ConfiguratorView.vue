@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref, watch } from "vue";
+import { computed, defineAsyncComponent, ref, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { catalogRepository, finishes, mats, money } from "./catalog";
 import {
@@ -10,6 +10,10 @@ import {
 import { useDrafts } from "./drafts";
 import TablePreview from "./TablePreview.vue";
 import SwatchPicker from "./SwatchPicker.vue";
+// three.js solo se descarga cuando se abre la Classic en el configurador.
+const ClassicViewer3D = defineAsyncComponent(
+  () => import("./ClassicViewer3D.vue"),
+);
 const route = useRoute();
 const router = useRouter();
 const drafts = useDrafts();
@@ -22,6 +26,8 @@ const lights = ref(false);
 const selected = ref<string[]>([]);
 const quantity = ref(1);
 const saved = ref(false);
+const no3d = ref(false);
+const show3d = computed(() => model.value === "classic" && !no3d.value);
 const copied = ref(false);
 const normalizedQuantity = computed(() => normalizeQuantity(quantity.value));
 const estimate = computed(() =>
@@ -119,31 +125,39 @@ function save() {
     </p>
     <div class="split detail config-layout">
       <div class="config-preview">
-        <figure :key="product.slug">
-          <img
-            :src="product.image.src"
-            :alt="product.image.alt"
-            width="640"
-            height="640"
-          />
-          <figcaption>
-            {{ product.name }} · Imagen conceptual del modelo
-          </figcaption>
-        </figure>
-        <div
-          class="finish-preview"
-          :style="{ '--preview-wood': woodColor, '--preview-mat': matColor }"
-          aria-hidden="true"
-        >
-          <span></span><span></span>
-        </div>
-        <p class="note">Combinación de color · {{ finish }} y {{ mat }}</p>
-        <TablePreview
-          :key="'preview-' + product.slug"
-          :model="product.slug"
-          :wood="woodColor"
-          :mat="matColor"
+        <ClassicViewer3D
+          v-if="show3d"
+          :finish="finish"
+          :mat="matColor ?? mats[0].color"
+          @unsupported="no3d = true"
         />
+        <template v-else>
+          <figure :key="product.slug">
+            <img
+              :src="product.image.src"
+              :alt="product.image.alt"
+              width="640"
+              height="640"
+            />
+            <figcaption>
+              {{ product.name }} · Imagen conceptual del modelo
+            </figcaption>
+          </figure>
+          <div
+            class="finish-preview"
+            :style="{ '--preview-wood': woodColor, '--preview-mat': matColor }"
+            aria-hidden="true"
+          >
+            <span></span><span></span>
+          </div>
+          <p class="note">Combinación de color · {{ finish }} y {{ mat }}</p>
+          <TablePreview
+            :key="'preview-' + product.slug"
+            :model="product.slug"
+            :wood="woodColor"
+            :mat="matColor"
+          />
+        </template>
       </div>
       <form class="form-panel" @submit.prevent="save">
         <h2>Modelo y acabado</h2>
