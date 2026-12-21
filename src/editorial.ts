@@ -53,7 +53,7 @@ export const editorial: Record<string, Editorial> = {
   },
   materiales: {
     image: imagery.taller,
-    alt: "Muestras conceptuales en tonos roble y nogal",
+    alt: "Manos comparando muestras de roble y de tapete en un banco de taller",
     links: [
       ["Probar acabados", "/configurador"],
       ["Conocer la fabricación", "/fabricacion"],

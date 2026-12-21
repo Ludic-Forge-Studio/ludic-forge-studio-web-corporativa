@@ -28,7 +28,7 @@ const descriptions: Record<string, string> = {
       </div>
       <img
         :src="imagery.hero"
-        alt="Concept walnut table with its recessed playing surface partially exposed"
+        alt="Concept oak table with its recessed playing surface partially exposed"
         width="820"
         height="520"
       />

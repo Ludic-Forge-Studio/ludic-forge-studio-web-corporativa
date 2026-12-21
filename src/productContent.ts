@@ -9,7 +9,7 @@ export const collections: Record<
     intro:
       "Encuentra el formato que encaja en tu casa y en las partidas que más disfrutas.",
     image: imagery.hero,
-    alt: "Mesa convertible de nogal con la superficie de juego a la vista",
+    alt: "Mesa convertible de roble con la superficie de juego a la vista",
   },
   accesorios: {
     title: "Más sitio para jugar",
@@ -23,7 +23,7 @@ export const collections: Record<
     intro:
       "Mobiliario de salón pensado para guardar y organizar tus juegos entre partidas.",
     image: imagery.interior,
-    alt: "Aparador de nogal y estantes en un salón",
+    alt: "Aparador y estantes de roble con juegos de mesa en una sala de juego",
   },
 };
 export const details: Record<

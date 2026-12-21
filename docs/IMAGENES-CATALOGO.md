@@ -6,13 +6,9 @@ Visualizaciones conceptuales generadas con ImageGen para las fichas de LudicForg
 
 Las referencias son `docs/design/referencias/estilo-forja-1.jpg` y `-2.jpg`. El ambiente es una sala de juego cálida y vivida, con paredes de carbón o pizarra, luz dorada lateral y faroles ámbar. Al fondo hay una estantería llena de juegos de mesa, y en el suelo una alfombra de yute. Los muebles son de roble natural, con veta y nudos visibles. Los tapetes varían dentro de la paleta: verde bosque, azul acero y rojo arcilla. Sin neón, sin medievalismo y sin lujo.
 
-Para generarlas: `node scripts/generar-imagenes.mjs <archivo-con-api-key> . <salida> [modelo] [slugs]`. El script usa Gemini (`gemini-3-pro-image`) y le pasa las dos referencias más la foto actual del producto, para conservar su forma. Después hay que convertir el resultado a WebP 960×960 (calidad 82) en `public/images/productos/`.
+Para generarlas: `node scripts/generar-imagenes.mjs <archivo-con-api-key> <salida> [ids] [modelo]`. El script usa Gemini (`gemini-3-pro-image`). A cada imagen le pasa las dos referencias de estilo, su foto de producto o de composición y un prompt propio. `comedor` se genera editando `juego` ya convertida, para que el barrido comedor → partida coincida. Después hay que convertir el resultado: escenas a JPG 960×960 (el hero a 1536×1024) y productos a WebP 960×960, con calidad 82.
 
-Rehechas con este estilo: Classic, Compact, Grand, Lounge y Topper.
-
-Pendientes, todavía con el estilo anterior:
-- Productos: posavasos, bandejas, bandeja de dados, portacartas, tablero de jugador, guardatapas vertical y estanterías.
-- Escenas: `public/images/*.jpg` (hero, comedor, juego, classic, compact, grand, lounge, modular, interior, taller y partida).
+Estado: todas las imágenes de la web (12 de producto y 11 escenas) están rehechas con este estilo. El vídeo del hero es aparte.
 
 ## Instrucciones de generación (estilo anterior, mediterráneo)
 
