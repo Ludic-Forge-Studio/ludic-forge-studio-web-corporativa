@@ -1,13 +1,11 @@
 <script setup lang="ts">
-import ForgeFooter from "./forge/ForgeFooter.vue";
-import ForgeHeader from "./forge/ForgeHeader.vue";
+import SiteFooter from "./components/SiteFooter.vue";
+import SiteHeader from "./components/SiteHeader.vue";
 </script>
 
 <template>
-  <div class="forge">
-    <a class="skip" href="#main">Saltar al contenido</a>
-    <ForgeHeader />
-    <main id="main" tabindex="-1"><RouterView /></main>
-    <ForgeFooter />
-  </div>
+  <a class="skip" href="#main">Saltar al contenido</a>
+  <SiteHeader />
+  <main id="main" tabindex="-1"><RouterView /></main>
+  <SiteFooter />
 </template>

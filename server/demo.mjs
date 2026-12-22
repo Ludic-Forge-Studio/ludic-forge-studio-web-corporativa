@@ -4,7 +4,7 @@ import { createServer } from "node:http";
 import { resolve } from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { createWorkshop } from "./workshop.mjs";
-import { catalogRepository } from "../src/catalog.ts";
+import { catalogRepository } from "../src/data/catalog.ts";
 
 const directory = resolve(process.env.LUDICFORGE_DATA_DIR || ".local-data");
 mkdirSync(directory, { recursive: true });

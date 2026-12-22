@@ -12,7 +12,7 @@
   ],
   "headers": [
     {
-      "source": "/:path(buscar|carrito|checkout|cuenta|taller-local)/:rest*",
+      "source": "/:path(carrito|pago|checkout|taller-local)/:rest*",
       "headers": [
         {
           "key": "X-Robots-Tag",

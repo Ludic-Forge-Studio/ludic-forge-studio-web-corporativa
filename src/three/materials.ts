@@ -10,72 +10,40 @@ import {
   Vector2,
 } from "three";
 
-// Texturas de chapa de madera escaneadas de Poly Haven (CC0).
-// Todas van con la veta en vertical (eje V) y `size` es lo que mide
-// la imagen en la realidad, en metros.
-const woods = {
-  "Roble natural": { file: "roble", size: 1.83, tint: "#e6dcd3" },
-  Nogal: { file: "nogal", size: 1.8, tint: "#b9a49c" },
-  "Roble oscuro": { file: "roble-oscuro", size: 1, tint: "#9e8f82" },
-} as const;
-
-export type WoodName = keyof typeof woods;
-export const woodNames = Object.keys(woods) as WoodName[];
-
-export interface WoodSet {
-  material: MeshPhysicalMaterial;
-  size: number;
-}
-
+// Textura de chapa de madera escaneada de Poly Haven (CC0), con la veta en
+// vertical (eje V). `size` es lo que mide la imagen en la realidad, en metros.
+const size = 1.83;
+const files = "/textures/wood/roble";
 const loader = new TextureLoader();
-const cache = new Map<string, Promise<WoodSet>>();
 
 function load(url: string, srgb = false): Promise<Texture> {
   return loader.loadAsync(url).then((texture) => {
     texture.wrapS = texture.wrapT = RepeatWrapping;
     texture.anisotropy = 8;
     if (srgb) texture.colorSpace = SRGBColorSpace;
+    // Las UV de las piezas van en metros: la repetición pasa a escala real.
+    texture.repeat.set(1 / size, 1 / size);
     return texture;
   });
 }
 
-export function loadWood(name: string): Promise<WoodSet> {
-  const wood = woods[name as WoodName] ?? woods["Roble natural"];
-  const cached = cache.get(wood.file);
-  if (cached) return cached;
-  const base = "/textures/wood/" + wood.file;
-  const promise = Promise.all([
-    load(base + "-color.webp", true),
-    load(base + "-normal.webp"),
-    load(base + "-rough.webp"),
-  ]).then(([map, normalMap, roughnessMap]) => {
-    // Las UV de las piezas van en metros: la repetición pasa a escala real.
-    for (const texture of [map, normalMap, roughnessMap])
-      texture.repeat.set(1 / wood.size, 1 / wood.size);
-    return {
-      size: wood.size,
-      // Acabado al aceite con un barniz satinado muy fino por encima.
-      material: new MeshPhysicalMaterial({
-        map,
-        normalMap,
-        normalScale: new Vector2(0.6, 0.6),
-        roughnessMap,
-        roughness: 1,
-        color: new Color(wood.tint),
-        clearcoat: 0.25,
-        clearcoatRoughness: 0.45,
-      }),
-    };
+/** Madera natural con barniz satinado muy fino. */
+export async function loadWood(): Promise<MeshPhysicalMaterial> {
+  const [map, normalMap, roughnessMap] = await Promise.all([
+    load(files + "-color.webp", true),
+    load(files + "-normal.webp"),
+    load(files + "-rough.webp"),
+  ]);
+  return new MeshPhysicalMaterial({
+    map,
+    normalMap,
+    normalScale: new Vector2(0.6, 0.6),
+    roughnessMap,
+    roughness: 1,
+    color: new Color("#fbeedd"),
+    clearcoat: 0.25,
+    clearcoatRoughness: 0.45,
   });
-  cache.set(wood.file, promise);
-  return promise;
-}
-
-export async function disposeWoods() {
-  const sets = await Promise.allSettled(cache.values());
-  cache.clear();
-  for (const set of sets)
-    if (set.status === "fulfilled") disposeMaterial(set.value.material);
 }
 
 // Relieve del tapete: ruido de fibras generado en un canvas y pasado a

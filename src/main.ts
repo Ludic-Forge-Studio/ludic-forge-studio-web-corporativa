@@ -1,10 +1,9 @@
-import { createApp } from "vue";
+import "@fontsource/grenze/latin-700.css";
+import "@fontsource-variable/archivo/wdth.css";
+import "./styles/base.css";
 import { createPinia } from "pinia";
-import "@fontsource-variable/big-shoulders-display/wght";
-import "@fontsource-variable/archivo/wdth";
-import "./forge/forge.css";
-import "./style.css";
-import "./views.css";
+import { createApp } from "vue";
 import App from "./App.vue";
 import { router } from "./router";
+
 createApp(App).use(createPinia()).use(router).mount("#app");
